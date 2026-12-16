@@ -1,0 +1,24 @@
+/* /src/admin/components/PiecesEditor/PiecesEditor.module.css */
+.wrap { display: flex; flex-direction: column; gap: 0.75rem; }
+.help { margin: 0; font-size: 0.9rem; color: #666; line-height: 1.5; }
+.split {
+  align-self: flex-start;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #222;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.piece { border: 1px solid #ddd; padding: 0.75rem 1rem 1rem; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.piece legend { padding: 0 0.35rem; font-size: 0.8rem; color: #777; text-transform: uppercase; letter-spacing: 0.08em; }
+.row { display: grid; grid-template-columns: 1fr 180px; gap: 0.75rem; }
+.row label, .sizes { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; }
+.row input { padding: 0.6rem 0.7rem; border: 1px solid #ccc; font: inherit; }
+.sizes small, .row small { color: #888; }
+.tools { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.tools button { background: none; border: 1px solid #ddd; padding: 0.35rem 0.6rem; cursor: pointer; }
+.tools button:disabled { opacity: 0.35; cursor: default; }
+.tools .remove { border-color: transparent; color: #b3261e; text-decoration: underline; }
+.add { align-self: flex-start; padding: 0.6rem 0.9rem; border: 1px dashed #888; background: transparent; cursor: pointer; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }

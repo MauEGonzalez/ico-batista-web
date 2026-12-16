@@ -11,6 +11,8 @@ import CurrencyToggle from '../../components/common/CurrencyToggle/CurrencyToggl
 import { hasPrice } from '../../utils/formatPrice.js';
 import { buildWhatsAppUrl, productInquiryMessage, MADE_TO_MEASURE } from '../../utils/whatsapp.js';
 import { ChatIcon } from '../../components/common/Icons/Icons.jsx';
+import LookPieces from '../../components/common/LookPieces/LookPieces.jsx';
+import { isPiecesLook, lookTotal } from '../../utils/lookPieces.js';
 import styles from './ProductDetailPage.module.css';
 
 // Talles en stock por defecto si el producto no define los suyos (product.sizes)
@@ -48,12 +50,17 @@ const ProductDetail = ({ product }) => {
   const selectedImage = product.images[selectedIndex];
   const whatsappUrl = buildWhatsAppUrl(productInquiryMessage(product, selectedSize));
   // Cuidados: una indicación por línea
-  // Look de varias piezas (Camisa "X" - Pantalón "Y", Conjunto "Z"): cada pieza se puede comprar sola
-  const isLook = / - /.test(product.name) || /^Conjunto\b/i.test(product.name);
+  // Look con piezas cargadas en el panel: cada pieza tiene su precio y se compra sola
+  const withPieces = isPiecesLook(product);
+  // Look de varias piezas sin piezas cargadas (Camisa "X" - Pantalón "Y", Conjunto "Z"): se aclara que se venden por separado
+  const isLook = !withPieces && (/ - /.test(product.name) || /^Conjunto\b/i.test(product.name));
+  const totalPrice = withPieces ? lookTotal(product) : product.price;
   const careLines = (product.care ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
 
   const handleAddToSelection = () => {
-    addToCart(product, selectedSize);
+    // Look con piezas: se suma el conjunto entero, con el precio del look completo
+    if (withPieces) addToCart({ ...product, price: totalPrice }, null);
+    else addToCart(product, selectedSize);
   };
 
   const handleMouseMove = (e) => {
@@ -110,15 +117,20 @@ const ProductDetail = ({ product }) => {
           {product.code && <p className={styles.productCode}>Cód. {product.code}</p>}
           {uniquePiece && <p className={styles.uniqueBadge}>Pieza única</p>}
           <div className={styles.priceRow}>
-            <p className={styles.productPrice}><Price value={product.price} /></p>
-            {hasPrice(product.price) && <CurrencyToggle />}
+            <p className={styles.productPrice}>
+              {withPieces && hasPrice(totalPrice) && <span className={styles.lookLabel}>Look completo</span>}
+              <Price value={totalPrice} />
+            </p>
+            {(hasPrice(totalPrice) || withPieces) && <CurrencyToggle />}
           </div>
           <p className={styles.productDescription}>{product.description}</p>
 
-          {sizes.length === 0 && (
+          {withPieces && <LookPieces product={product} onAdd={(piece, size) => addToCart(product, size, piece)} />}
+
+          {!withPieces && sizes.length === 0 && (
             <p className={styles.sizeHint}>{sizeHint(uniquePiece, false, canMadeToMeasure)}</p>
           )}
-          {sizes.length > 0 && (
+          {!withPieces && sizes.length > 0 && (
             <div className={styles.selectors}>
               <div className={styles.selectorGroup}>
                 <span className={styles.selectorLabel} id="size-label">
@@ -166,7 +178,7 @@ const ProductDetail = ({ product }) => {
             Consultar por WhatsApp
           </a>
           <button type="button" onClick={handleAddToSelection} className={styles.addButton}>
-            Añadir a mi selección
+            {withPieces ? 'Añadir el look completo' : 'Añadir a mi selección'}
           </button>
           <p className={styles.helpText}>
             Puedes sumar varias prendas a tu selección y consultarlas todas juntas.

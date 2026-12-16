@@ -9,7 +9,9 @@ const STORAGE_KEY = 'icobatista-cart';
 
 // "Mi selección": las prendas que la persona quiere consultar por WhatsApp.
 // Cada línea es un producto + talle. Así el mismo producto en S y en M son dos líneas distintas.
-const buildKey = (productId, size) => `${productId}__${size || 'unico'}`;
+// Las piezas de un look se guardan como líneas propias (producto#n° de pieza).
+const buildKey = (productId, size, pieceIndex) =>
+  `${productId}${Number.isInteger(pieceIndex) ? `#${pieceIndex}` : ''}__${size || 'unico'}`;
 
 const loadCart = () => {
   try {
@@ -33,8 +35,10 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
-  const addToCart = useCallback((product, size) => {
-    const key = buildKey(product.id, size);
+  // piece: { index, name, price } cuando se agrega una sola pieza de un look
+  const addToCart = useCallback((product, size, piece = null) => {
+    const key = buildKey(product.id, size, piece?.index);
+    const name = piece ? piece.name : product.name;
     setCartItems(prevItems => {
       const existingItem = prevItems.find(item => item.key === key);
       if (existingItem) {
@@ -46,16 +50,17 @@ export const CartProvider = ({ children }) => {
       return [...prevItems, {
         key,
         id: product.id,
-        name: product.name,
+        name,
         code: product.code ?? null, // Código de prenda (IB-0001): Ico la identifica rápido en WhatsApp
-        price: product.price,
+        look: piece ? product.name : null, // Look al que pertenece la pieza
+        price: piece ? piece.price : product.price,
         image: typeof product.images?.[0] === 'string' ? product.images[0] : product.images?.[0]?.url,
         size: size || null,
         quantity: 1,
       }];
     });
     const sizeText = size === 'A medida' ? ' (a medida)' : size ? ` (talle ${size})` : '';
-    toast.success(`${product.name}${sizeText} añadido a tu selección`);
+    toast.success(`${name}${sizeText} añadido a tu selección`);
   }, []);
 
   const removeFromCart = useCallback((key) => {

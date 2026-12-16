@@ -16,6 +16,19 @@ const cleanSizes = (value) => {
   return unique.slice(0, 20);
 };
 
+// Piezas de un look: nombre obligatorio, precio y talles opcionales. Máximo 6.
+const cleanPieces = (value) => {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((piece) => ({
+      name: cleanString(piece?.name, 80),
+      price: cleanPrice(piece?.price),
+      sizes: cleanSizes(piece?.sizes),
+    }))
+    .filter((piece) => piece.name)
+    .slice(0, 6);
+};
+
 const cleanCategories = (value) => {
   const list = Array.isArray(value) ? value : [value];
   return [...new Set(list.map((c) => cleanString(c, 100)).filter(Boolean))].slice(0, 10);
@@ -52,6 +65,7 @@ export const cleanProductInput = (body = {}, { partial = false } = {}) => {
   if (!partial || has('care')) data.care = cleanString(body.care, 1000);
   if (!partial || has('price')) data.price = cleanPrice(body.price);
   if (!partial || has('sizes')) data.sizes = cleanSizes(body.sizes);
+  if (!partial || has('pieces')) data.pieces = cleanPieces(body.pieces);
   if (!partial || has('measurements')) data.measurements = cleanString(body.measurements, 300);
   if (!partial || has('madeToMeasure')) data.madeToMeasure = body.madeToMeasure !== false;
   if (!partial || has('images')) data.images = cleanImages(body.images);

@@ -3,6 +3,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Price from '../Price/Price.jsx';
+import { hasPrice } from '../../../utils/formatPrice.js';
+import { isPiecesLook, lookFromPrice } from '../../../utils/lookPieces.js';
 import { imageUrl, imageSrcSet } from '../../../utils/imageUrl.js';
 import styles from './ProductCard.module.css';
 
@@ -49,7 +51,11 @@ const ProductCard = ({ product }) => {
         </div>
         <div className={styles.productInfo}>
           <h3 className={styles.productName}>{product.name}</h3>
-          <p className={styles.productPrice}><Price value={product.price} /></p>
+          <p className={styles.productPrice}>
+            {isPiecesLook(product) && !hasPrice(product.price) && hasPrice(lookFromPrice(product))
+              ? <Price value={lookFromPrice(product)} prefix="Desde" />
+              : <Price value={product.price} />}
+          </p>
         </div>
       </div>
     </Link>

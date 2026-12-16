@@ -13,12 +13,13 @@ export const MADE_TO_MEASURE = 'A medida';
 const describeSize = (size) =>
   size === MADE_TO_MEASURE ? 'a medida' : size ? `talle ${size}` : null;
 
-// Consulta por una sola prenda (desde la ficha del producto)
-export const productInquiryMessage = (product, size) => {
+// Consulta por una sola prenda (desde la ficha del producto). piece: una pieza suelta de un look
+export const productInquiryMessage = (product, size, piece = null) => {
   const sizeText = describeSize(size);
+  const name = piece ? `${piece.name} — del look ${product.name}` : product.name;
   const lines = [
     'Hola Ico! Me interesa esta prenda:',
-    `• ${product.name}${product.code ? ` [${product.code}]` : ''}${sizeText ? ` (${sizeText})` : ''}`,
+    `• ${name}${product.code ? ` [${product.code}]` : ''}${sizeText ? ` (${sizeText})` : ''}`,
     productUrl(product.id),
     '',
     size === MADE_TO_MEASURE
@@ -34,7 +35,8 @@ export const selectionInquiryMessage = (items) => {
   items.forEach((item) => {
     const sizeText = describeSize(item.size);
     const qty = item.quantity > 1 ? ` x${item.quantity}` : '';
-    lines.push(`• ${item.name}${item.code ? ` [${item.code}]` : ''}${sizeText ? ` (${sizeText})` : ''}${qty}`);
+    const look = item.look ? ` — del look ${item.look}` : '';
+    lines.push(`• ${item.name}${item.code ? ` [${item.code}]` : ''}${sizeText ? ` (${sizeText})` : ''}${qty}${look}`);
     lines.push(`  ${productUrl(item.id)}`);
   });
   lines.push('', '¿Están disponibles?');

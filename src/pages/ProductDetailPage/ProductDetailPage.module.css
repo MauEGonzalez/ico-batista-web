@@ -236,3 +236,12 @@
     margin-bottom: 1.25rem;
   }
 }
+/* Look con piezas: etiqueta sobre el precio del conjunto */
+.lookLabel {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #888;
+  margin-bottom: 0.15rem;
+}

@@ -235,7 +235,9 @@ const AdminProducts = () => {
                 {getCategories(product).map(categoryLabel).join(' · ')}
               </span>
               <span className={styles.meta}>
-                {hasPrice(product.price) ? formatPrice(product.price) : 'Sin precio'}
+                {product.pieces?.length
+                  ? `${product.pieces.length} piezas · ${product.pieces.filter((p) => hasPrice(p.price)).length} con precio`
+                  : hasPrice(product.price) ? formatPrice(product.price) : 'Sin precio'}
                 {' · '}{product.imageCount} {product.imageCount === 1 ? 'foto' : 'fotos'}
                 {product.featured && ' · ★ Destacada'}
               </span>

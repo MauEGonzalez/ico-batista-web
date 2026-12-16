@@ -41,6 +41,7 @@ const toAdminListItem = (product) => ({
   code: product.code,
   categories: product.categories,
   price: product.price,
+  pieces: (product.pieces ?? []).map(({ name, price }) => ({ name, price })),
   status: product.status,
   featured: product.featured,
   sortOrder: product.sortOrder,

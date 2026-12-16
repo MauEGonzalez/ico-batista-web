@@ -6,7 +6,7 @@ import { useCurrency } from '../../../context/currencyContextValue.js';
 import { hasPrice } from '../../../utils/formatPrice.js';
 import styles from './Price.module.css';
 
-const Price = ({ value, className = '' }) => {
+const Price = ({ value, className = '', prefix = '' }) => {
   const { currency, format } = useCurrency();
 
   if (!hasPrice(value)) {
@@ -18,6 +18,7 @@ const Price = ({ value, className = '' }) => {
       className={className}
       title={currency === 'USD' ? 'Valor aproximado según el tipo de cambio del día' : undefined}
     >
+      {prefix && `${prefix} `}
       {currency === 'USD' && <span className={styles.approx} aria-label="aproximadamente">≈ </span>}
       {format(value)}
     </span>

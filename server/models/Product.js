@@ -24,6 +24,21 @@ const productSchema = new mongoose.Schema(
     // Precio en pesos uruguayos. null = "Consultar precio"
     price: { type: Number, min: [0, 'El precio no puede ser negativo'], default: null },
     sizes: { type: [String], default: [] },            // Talles en stock: ['S', 'M']
+    // Look de varias piezas que se venden por separado (ej. camisa + pantalón en las mismas fotos).
+    // Cada pieza tiene su nombre, su precio y sus talles. Vacío = prenda común.
+    pieces: {
+      type: [
+        new mongoose.Schema(
+          {
+            name: { type: String, trim: true, maxlength: 80, required: true },
+            price: { type: Number, min: 0, default: null },
+            sizes: { type: [String], default: [] },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
     measurements: { type: String, trim: true, maxlength: 300, default: '' },
     madeToMeasure: { type: Boolean, default: true },   // Se puede pedir a medida
     images: { type: [imageSchema], default: [] },      // La primera es la portada
@@ -51,6 +66,7 @@ productSchema.methods.toPublicJSON = function toPublicJSON() {
     care: this.care,
     price: this.price,
     sizes: this.sizes,
+    pieces: (this.pieces ?? []).map(({ name, price, sizes }) => ({ name, price, sizes })),
     measurements: this.measurements,
     madeToMeasure: this.madeToMeasure,
     featured: this.featured,

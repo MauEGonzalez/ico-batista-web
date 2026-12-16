@@ -33,9 +33,9 @@ const CartPage = () => {
                 </Link>
                 <div className={styles.itemDetails}>
                   <h3 className={styles.itemName}>{item.name}</h3>
-                  {(item.size || item.code) && (
+                  {(item.size || item.code || item.look) && (
                     <p className={styles.itemMeta}>
-                      {[sizeLabel(item.size), item.code && `Cód. ${item.code}`].filter(Boolean).join(' · ')}
+                      {[item.look && `Del look ${item.look}`, sizeLabel(item.size), item.code && `Cód. ${item.code}`].filter(Boolean).join(' · ')}
                     </p>
                   )}
                   <p className={styles.itemPrice}><Price value={item.price} /></p>

@@ -7,7 +7,7 @@ import ProductCard from '../../components/common/ProductCard/ProductCard.jsx';
 import NotFoundPage from '../NotFoundPage/NotFoundPage.jsx';
 import { useProducts } from '../../context/productsContextValue.js';
 import { menuData } from '../../menuData';
-import { hasPrice } from '../../utils/formatPrice.js';
+import { sortPrice } from '../../utils/lookPieces.js';
 import { belongsTo } from '../../utils/productCategories.js';
 import styles from './CategoryPage.module.css';
 
@@ -45,11 +45,11 @@ const CategoryPage = () => {
   const sortedProducts = useMemo(() => {
     const filtered = products.filter(product => belongsTo(product, filterPath));
     // Las prendas sin precio ("Consultar precio") quedan siempre al final
-    const priceOf = (p) => (hasPrice(p.price) ? p.price : null);
+    const priceOf = (p) => sortPrice(p);
     const byPrice = (dir) => (a, b) => {
       if (priceOf(a) === null) return 1;
       if (priceOf(b) === null) return -1;
-      return dir * (a.price - b.price);
+      return dir * (priceOf(a) - priceOf(b));
     };
     if (sortOrder === 'price-asc') return [...filtered].sort(byPrice(1));
     if (sortOrder === 'price-desc') return [...filtered].sort(byPrice(-1));

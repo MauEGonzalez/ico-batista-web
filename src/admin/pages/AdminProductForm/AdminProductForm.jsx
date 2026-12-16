@@ -7,6 +7,7 @@ import { adminApi } from '../../api/adminApi.js';
 import ImageUploader from '../../components/ImageUploader/ImageUploader.jsx';
 import SizesInput from '../../components/SizesInput/SizesInput.jsx';
 import CategoryPicker from '../../components/CategoryPicker/CategoryPicker.jsx';
+import PiecesEditor from '../../components/PiecesEditor/PiecesEditor.jsx';
 import styles from './AdminProductForm.module.css';
 
 const EMPTY = {
@@ -14,6 +15,7 @@ const EMPTY = {
   categories: [],
   price: '',
   sizes: [],
+  pieces: [],
   measurements: '',
   description: '',
   care: '',
@@ -27,6 +29,7 @@ const toForm = (product) => ({
   categories: product.categories ?? (product.category ? [product.category] : []),
   price: product.price ?? '',
   sizes: product.sizes ?? [],
+  pieces: (product.pieces ?? []).map((p) => ({ name: p.name ?? '', price: p.price ?? '', sizes: p.sizes ?? [] })),
   measurements: product.measurements ?? '',
   description: product.description ?? '',
   care: product.care ?? '',
@@ -99,7 +102,14 @@ const AdminProductForm = () => {
       return;
     }
     setSaving(true);
-    const payload = { ...form, images, price: form.price === '' ? null : Number(form.price) };
+    const payload = {
+      ...form,
+      images,
+      price: form.price === '' ? null : Number(form.price),
+      pieces: form.pieces
+        .map((p) => ({ name: p.name.trim(), price: p.price === '' ? null : Number(p.price), sizes: p.sizes }))
+        .filter((p) => p.name),
+    };
     try {
       // Al guardar se vuelve al listado de prendas
       if (isNew) {
@@ -168,7 +178,7 @@ const AdminProductForm = () => {
           </div>
 
           <label className={styles.field}>
-            <span>Precio en pesos uruguayos</span>
+            <span>{form.pieces.length ? 'Precio del look completo (opcional)' : 'Precio en pesos uruguayos'}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -176,7 +186,7 @@ const AdminProductForm = () => {
               step="1"
               value={form.price}
               onChange={setField('price')}
-              placeholder="Vacío = “Consultar precio”"
+              placeholder={form.pieces.length ? 'Vacío = suma de las piezas' : 'Vacío = “Consultar precio”'}
             />
           </label>
 
@@ -229,6 +239,15 @@ const AdminProductForm = () => {
             Destacada (aparece en “Productos destacados”)
           </label>
         </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Piezas del look <small>(se venden por separado)</small></h2>
+        <PiecesEditor
+          value={form.pieces}
+          productName={form.name}
+          onChange={(pieces) => setForm((f) => ({ ...f, pieces }))}
+        />
       </section>
 
       <section className={styles.section}>

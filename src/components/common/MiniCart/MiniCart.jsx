@@ -27,6 +27,7 @@ const MiniCart = ({ isVisible, onClose }) => {
                   <img src={imageUrl(item.image, 160)} alt={item.name} className={styles.itemImage} loading="lazy" decoding="async" />
                   <div className={styles.itemDetails}>
                     <span className={styles.itemName}>{item.name}</span>
+                    {item.look && <span className={styles.itemMeta}>Del look {item.look}</span>}
                     {item.size && <span className={styles.itemMeta}>{sizeLabel(item.size)}</span>}
                     <span className={styles.itemPrice}>
                       {item.quantity} × <Price value={item.price} />
