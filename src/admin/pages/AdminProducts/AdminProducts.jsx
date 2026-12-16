@@ -19,6 +19,7 @@ const AdminProducts = () => {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [category, setCategory] = useState('');
+  const [priceFilter, setPriceFilter] = useState(''); // '' | 'con' | 'sin'
   const [selected, setSelected] = useState(() => new Set()); // ids elegidos con las casillas
   const [confirming, setConfirming] = useState(null);         // 'published' | 'draft' mientras se confirma
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -30,14 +31,22 @@ const AdminProducts = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  // Tiene precio: prenda común con precio, o look cuyas piezas tienen todas precio
+  // (o que tiene cargado el precio del look completo)
+  const isPriced = (product) =>
+    product.pieces?.length
+      ? hasPrice(product.price) || product.pieces.every((piece) => hasPrice(piece.price))
+      : hasPrice(product.price);
+
   const filtered = useMemo(() => {
     const term = normalize(search.trim());
     return products.filter((product) =>
       (status === 'all' || product.status === status) &&
       (!category || belongsTo(product, category)) &&
+      (!priceFilter || (priceFilter === 'con') === isPriced(product)) &&
       (!term || normalize(`${product.name} ${product.code ?? ''} ${getCategories(product).map(categoryLabel).join(' ')}`).includes(term))
     );
-  }, [products, search, status, category]);
+  }, [products, search, status, category, priceFilter]);
 
   // Solo cuentan las elegidas que siguen visibles con los filtros actuales
   const selectedVisible = useMemo(
@@ -142,6 +151,11 @@ const AdminProducts = () => {
           {CATEGORY_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>{option.label}</option>
           ))}
+        </select>
+        <select value={priceFilter} onChange={(e) => setPriceFilter(e.target.value)} aria-label="Filtrar por precio">
+          <option value="">Con y sin precio</option>
+          <option value="con">Con precio ({products.filter(isPriced).length})</option>
+          <option value="sin">Sin precio ({products.filter((p) => !isPriced(p)).length})</option>
         </select>
         <div className={styles.statusTabs} role="group" aria-label="Filtrar por estado">
           {[['all', 'Todas'], ['published', 'Publicadas'], ['draft', 'Borradores']].map(([value, label]) => (
