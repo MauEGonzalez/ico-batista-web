@@ -29,6 +29,17 @@ const cleanPieces = (value) => {
     .slice(0, 6);
 };
 
+// Descuento: porcentaje entero de 0 a 90 y fecha de fin opcional ('AAAA-MM-DD': dura hasta las 23:59 de Uruguay)
+export const cleanDiscount = (value) => {
+  const percent = Math.round(Number(value?.percent));
+  const day = String(value?.until || '').slice(0, 10);
+  const until = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T23:59:59-03:00`) : null;
+  return {
+    percent: Number.isFinite(percent) ? Math.min(90, Math.max(0, percent)) : 0,
+    until: until && !Number.isNaN(until.getTime()) ? until : null,
+  };
+};
+
 const cleanCategories = (value) => {
   const list = Array.isArray(value) ? value : [value];
   return [...new Set(list.map((c) => cleanString(c, 100)).filter(Boolean))].slice(0, 10);
@@ -66,6 +77,7 @@ export const cleanProductInput = (body = {}, { partial = false } = {}) => {
   if (!partial || has('price')) data.price = cleanPrice(body.price);
   if (!partial || has('sizes')) data.sizes = cleanSizes(body.sizes);
   if (!partial || has('pieces')) data.pieces = cleanPieces(body.pieces);
+  if (!partial || has('discount')) data.discount = cleanDiscount(body.discount);
   if (!partial || has('measurements')) data.measurements = cleanString(body.measurements, 300);
   if (!partial || has('madeToMeasure')) data.madeToMeasure = body.madeToMeasure !== false;
   if (!partial || has('images')) data.images = cleanImages(body.images);

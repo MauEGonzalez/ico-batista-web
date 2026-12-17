@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { CartContext } from './cartContextValue.js';
 import { hasPrice } from '../utils/formatPrice.js';
+import { activeDiscount, applyDiscount } from '../utils/discount.js';
 
 const STORAGE_KEY = 'icobatista-cart';
 
@@ -53,7 +54,8 @@ export const CartProvider = ({ children }) => {
         name,
         code: product.code ?? null, // Código de prenda (IB-0001): Ico la identifica rápido en WhatsApp
         look: piece ? product.name : null, // Look al que pertenece la pieza
-        price: piece ? piece.price : product.price,
+        // Precio con el descuento vigente (si lo hay)
+        price: applyDiscount(piece ? piece.price : product.price, activeDiscount(product)),
         image: typeof product.images?.[0] === 'string' ? product.images[0] : product.images?.[0]?.url,
         size: size || null,
         quantity: 1,

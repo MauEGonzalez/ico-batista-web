@@ -2,6 +2,7 @@
 // Looks de varias piezas (ej. camisa + pantalón en las mismas fotos): cada pieza tiene su precio
 // y se puede comprar sola. Estas funciones resuelven qué precio mostrar en cada lugar.
 import { hasPrice } from './formatPrice.js';
+import { activeDiscount, applyDiscount } from './discount.js';
 
 export const lookPieces = (product) => (Array.isArray(product?.pieces) ? product.pieces : []);
 
@@ -22,6 +23,8 @@ export const lookFromPrice = (product) => {
   return prices.length ? Math.min(...prices) : null;
 };
 
-// Precio que se usa para ordenar el catálogo por precio
-export const sortPrice = (product) =>
-  isPiecesLook(product) ? lookFromPrice(product) ?? lookTotal(product) : hasPrice(product?.price) ? product.price : null;
+// Precio que se usa para ordenar el catálogo por precio (con descuento, si hay)
+export const sortPrice = (product) => {
+  const base = isPiecesLook(product) ? lookFromPrice(product) ?? lookTotal(product) : hasPrice(product?.price) ? product.price : null;
+  return base === null ? null : applyDiscount(base, activeDiscount(product));
+};

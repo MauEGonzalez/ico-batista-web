@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Price from '../Price/Price.jsx';
 import { hasPrice } from '../../../utils/formatPrice.js';
 import { isPiecesLook, lookFromPrice } from '../../../utils/lookPieces.js';
+import { activeDiscount } from '../../../utils/discount.js';
 import { imageUrl, imageSrcSet } from '../../../utils/imageUrl.js';
 import styles from './ProductCard.module.css';
 
@@ -53,8 +54,8 @@ const ProductCard = ({ product }) => {
           <h3 className={styles.productName}>{product.name}</h3>
           <p className={styles.productPrice}>
             {isPiecesLook(product) && !hasPrice(product.price) && hasPrice(lookFromPrice(product))
-              ? <Price value={lookFromPrice(product)} prefix="Desde" />
-              : <Price value={product.price} />}
+              ? <Price value={lookFromPrice(product)} prefix="Desde" discount={activeDiscount(product)} />
+              : <Price value={product.price} discount={activeDiscount(product)} />}
           </p>
         </div>
       </div>

@@ -23,6 +23,7 @@ const AdminProducts = () => {
   const [selected, setSelected] = useState(() => new Set()); // ids elegidos con las casillas
   const [confirming, setConfirming] = useState(null);         // 'published' | 'draft' mientras se confirma
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [discountForm, setDiscountForm] = useState({ percent: '10', until: '' }); // para "Descuento" masivo
 
   useEffect(() => {
     adminApi.listProducts()
@@ -73,6 +74,26 @@ const AdminProducts = () => {
   const clearSelection = () => {
     setSelected(new Set());
     setConfirming(null);
+  };
+
+  // percent 0 = quitar el descuento
+  const applyBulkDiscount = async (percent) => {
+    const ids = selectedVisible.map((p) => p._id);
+    setBulkBusy(true);
+    try {
+      const { updated, discount } = await adminApi.bulkDiscount(ids, percent, discountForm.until || null);
+      const changed = new Set(ids);
+      setProducts((list) => list.map((p) => (changed.has(p._id) ? { ...p, discount } : p)));
+      toast.success(percent > 0
+        ? `${percent}% de descuento aplicado a ${updated} ${updated === 1 ? 'prenda' : 'prendas'}`
+        : `Descuento quitado de ${updated} ${updated === 1 ? 'prenda' : 'prendas'}`);
+      setSelected(new Set());
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBulkBusy(false);
+      setConfirming(null);
+    }
   };
 
   const applyBulkStatus = async (nextStatus) => {
@@ -196,7 +217,44 @@ const AdminProducts = () => {
               : `Seleccionar todas (${filtered.length})`}
           </label>
 
-          {selectedVisible.length > 0 && (
+          {selectedVisible.length > 0 && confirming === 'discount' && (
+            <div className={styles.bulkActions}>
+              <label className={styles.discountField}>
+                Descuento
+                <input
+                  type="number"
+                  min="1"
+                  max="90"
+                  value={discountForm.percent}
+                  onChange={(e) => setDiscountForm((f) => ({ ...f, percent: e.target.value }))}
+                />
+                %
+              </label>
+              <label className={styles.discountField}>
+                hasta
+                <input
+                  type="date"
+                  value={discountForm.until}
+                  onChange={(e) => setDiscountForm((f) => ({ ...f, until: e.target.value }))}
+                />
+              </label>
+              <button
+                type="button"
+                className={styles.bulkPrimary}
+                disabled={bulkBusy || !(Number(discountForm.percent) > 0)}
+                onClick={() => applyBulkDiscount(Number(discountForm.percent))}
+              >
+                {bulkBusy ? 'Aplicando…' : `Aplicar a ${selectedVisible.length}`}
+              </button>
+              <button type="button" className={styles.bulkSecondary} disabled={bulkBusy} onClick={() => applyBulkDiscount(0)}>
+                Quitar descuento
+              </button>
+              <button type="button" className={styles.bulkLink} disabled={bulkBusy} onClick={() => setConfirming(null)}>
+                Cancelar
+              </button>
+            </div>
+          )}
+          {selectedVisible.length > 0 && confirming !== 'discount' && (
             confirming ? (
               <div className={styles.bulkActions}>
                 <span>
@@ -217,6 +275,9 @@ const AdminProducts = () => {
                 </button>
                 <button type="button" className={styles.bulkSecondary} onClick={() => setConfirming('draft')}>
                   Pasar a borrador
+                </button>
+                <button type="button" className={styles.bulkSecondary} onClick={() => setConfirming('discount')}>
+                  Descuento
                 </button>
                 <button type="button" className={styles.bulkLink} onClick={clearSelection}>
                   Quitar selección
@@ -252,6 +313,9 @@ const AdminProducts = () => {
                 {product.pieces?.length
                   ? `${product.pieces.length} piezas · ${product.pieces.filter((p) => hasPrice(p.price)).length} con precio`
                   : hasPrice(product.price) ? formatPrice(product.price) : 'Sin precio'}
+                {product.discount?.percent > 0 && (!product.discount.until || new Date(product.discount.until) > new Date()) && (
+                  <span className={styles.discountTag}>−{product.discount.percent}%</span>
+                )}
                 {' · '}{product.imageCount} {product.imageCount === 1 ? 'foto' : 'fotos'}
                 {product.featured && ' · ★ Destacada'}
               </span>

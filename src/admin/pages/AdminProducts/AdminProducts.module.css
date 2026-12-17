@@ -327,3 +327,29 @@
     flex: 1;
   }
 }
+
+/* Descuento masivo */
+.discountField {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.discountField input {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #ccc;
+  font: inherit;
+}
+
+.discountField input[type='number'] {
+  width: 4.5rem;
+}
+
+.discountTag {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.4rem;
+  background: #222;
+  color: #fff;
+  font-size: 0.75rem;
+}

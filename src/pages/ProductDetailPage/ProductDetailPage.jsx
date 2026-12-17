@@ -13,6 +13,7 @@ import { buildWhatsAppUrl, productInquiryMessage, MADE_TO_MEASURE } from '../../
 import { ChatIcon } from '../../components/common/Icons/Icons.jsx';
 import LookPieces from '../../components/common/LookPieces/LookPieces.jsx';
 import { isPiecesLook, lookTotal } from '../../utils/lookPieces.js';
+import { activeDiscount, discountUntilText } from '../../utils/discount.js';
 import styles from './ProductDetailPage.module.css';
 
 // Talles en stock por defecto si el producto no define los suyos (product.sizes)
@@ -119,10 +120,15 @@ const ProductDetail = ({ product }) => {
           <div className={styles.priceRow}>
             <p className={styles.productPrice}>
               {withPieces && hasPrice(totalPrice) && <span className={styles.lookLabel}>Look completo</span>}
-              <Price value={totalPrice} />
+              <Price value={totalPrice} discount={activeDiscount(product)} />
             </p>
             {(hasPrice(totalPrice) || withPieces) && <CurrencyToggle />}
           </div>
+          {activeDiscount(product) > 0 && (
+            <p className={styles.promo}>
+              {activeDiscount(product)}% de descuento{discountUntilText(product) ? ` hasta el ${discountUntilText(product)}` : ''}
+            </p>
+          )}
           <p className={styles.productDescription}>{product.description}</p>
 
           {withPieces && <LookPieces product={product} onAdd={(piece, size) => addToCart(product, size, piece)} />}

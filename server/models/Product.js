@@ -24,6 +24,17 @@ const productSchema = new mongoose.Schema(
     // Precio en pesos uruguayos. null = "Consultar precio"
     price: { type: Number, min: [0, 'El precio no puede ser negativo'], default: null },
     sizes: { type: [String], default: [] },            // Talles en stock: ['S', 'M']
+    // Descuento sobre el precio (y sobre cada pieza de un look). until: hasta cuándo dura (null = sin fecha de fin)
+    discount: {
+      type: new mongoose.Schema(
+        {
+          percent: { type: Number, min: 0, max: 90, default: 0 },
+          until: { type: Date, default: null },
+        },
+        { _id: false }
+      ),
+      default: () => ({ percent: 0, until: null }),
+    },
     // Look de varias piezas que se venden por separado (ej. camisa + pantalón en las mismas fotos).
     // Cada pieza tiene su nombre, su precio y sus talles. Vacío = prenda común.
     pieces: {
@@ -67,6 +78,11 @@ productSchema.methods.toPublicJSON = function toPublicJSON() {
     price: this.price,
     sizes: this.sizes,
     pieces: (this.pieces ?? []).map(({ name, price, sizes }) => ({ name, price, sizes })),
+    // Solo se manda si está vigente
+    discount:
+      this.discount?.percent > 0 && (!this.discount.until || this.discount.until > new Date())
+        ? { percent: this.discount.percent, until: this.discount.until }
+        : null,
     measurements: this.measurements,
     madeToMeasure: this.madeToMeasure,
     featured: this.featured,

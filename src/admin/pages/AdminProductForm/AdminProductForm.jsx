@@ -16,6 +16,8 @@ const EMPTY = {
   price: '',
   sizes: [],
   pieces: [],
+  discountPercent: '',
+  discountUntil: '',
   measurements: '',
   description: '',
   care: '',
@@ -30,6 +32,11 @@ const toForm = (product) => ({
   price: product.price ?? '',
   sizes: product.sizes ?? [],
   pieces: (product.pieces ?? []).map((p) => ({ name: p.name ?? '', price: p.price ?? '', sizes: p.sizes ?? [] })),
+  discountPercent: product.discount?.percent > 0 ? product.discount.percent : '',
+  // la fecha se guarda como fin del día en Uruguay: se muestra como AAAA-MM-DD
+  discountUntil: product.discount?.until
+    ? new Date(product.discount.until).toLocaleDateString('en-CA', { timeZone: 'America/Montevideo' })
+    : '',
   measurements: product.measurements ?? '',
   description: product.description ?? '',
   care: product.care ?? '',
@@ -102,8 +109,10 @@ const AdminProductForm = () => {
       return;
     }
     setSaving(true);
+    const { discountPercent, discountUntil, ...rest } = form;
     const payload = {
-      ...form,
+      ...rest,
+      discount: { percent: discountPercent === '' ? 0 : Number(discountPercent), until: discountUntil || null },
       images,
       price: form.price === '' ? null : Number(form.price),
       pieces: form.pieces
@@ -188,6 +197,25 @@ const AdminProductForm = () => {
               onChange={setField('price')}
               placeholder={form.pieces.length ? 'Vacío = suma de las piezas' : 'Vacío = “Consultar precio”'}
             />
+          </label>
+
+          <label className={styles.field}>
+            <span>Descuento (%) <small>(vacío = sin descuento)</small></span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max="90"
+              step="1"
+              value={form.discountPercent}
+              onChange={setField('discountPercent')}
+              placeholder="Ej. 10"
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span>Descuento hasta <small>(opcional: el último día incluido)</small></span>
+            <input type="date" value={form.discountUntil} onChange={setField('discountUntil')} disabled={!form.discountPercent} />
           </label>
 
           <div className={`${styles.field} ${styles.full}`}>

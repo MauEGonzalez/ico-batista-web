@@ -28,6 +28,8 @@ export const adminApi = {
   updateProduct: (id, data) => request(`/admin/products/${id}`, { method: 'PUT', body: data }),
   deleteProduct: (id) => request(`/admin/products/${id}`, { method: 'DELETE' }),
   saveOrder: (ids) => request('/admin/products/order', { method: 'POST', body: { ids } }),
+  bulkDiscount: (ids, percent, until) =>
+    request('/admin/products/bulk-discount', { method: 'POST', body: { ids, percent, until } }),
   bulkStatus: (ids, status) => request('/admin/products/bulk-status', { method: 'POST', body: { ids, status } }),
 
   // options: { kind: 'image' | 'video', target: 'products' | 'runways' } (sin options = fotos de prendas)

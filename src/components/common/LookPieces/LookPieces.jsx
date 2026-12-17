@@ -3,6 +3,7 @@
 // y su propio botón para sumarla a la selección o consultarla por WhatsApp.
 import React, { useState } from 'react';
 import Price from '../Price/Price.jsx';
+import { activeDiscount } from '../../../utils/discount.js';
 import { buildWhatsAppUrl, productInquiryMessage, MADE_TO_MEASURE } from '../../../utils/whatsapp.js';
 import styles from './LookPieces.module.css';
 
@@ -21,7 +22,7 @@ const Piece = ({ product, piece, index, onAdd }) => {
     <li className={styles.piece}>
       <div className={styles.head}>
         <h3 className={styles.name}>{piece.name}</h3>
-        <span className={styles.price}><Price value={piece.price} /></span>
+        <span className={styles.price}><Price value={piece.price} discount={activeDiscount(product)} /></span>
       </div>
       {unique && <p className={styles.unique}>Pieza única</p>}
       {sizes.length > 0 && (

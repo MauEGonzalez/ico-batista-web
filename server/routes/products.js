@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { Product } from '../models/Product.js';
 import { requireAuth } from '../middleware/auth.js';
-import { cleanProductInput } from '../utils/productInput.js';
+import { cleanProductInput, cleanDiscount } from '../utils/productInput.js';
 import { slugify } from '../utils/slugify.js';
 import { destroyImages } from '../utils/cloudinaryImages.js';
 import { nextProductCode } from '../models/Counter.js';
@@ -42,6 +42,7 @@ const toAdminListItem = (product) => ({
   categories: product.categories,
   price: product.price,
   pieces: (product.pieces ?? []).map(({ name, price }) => ({ name, price })),
+  discount: product.discount?.percent > 0 ? { percent: product.discount.percent, until: product.discount.until } : null,
   status: product.status,
   featured: product.featured,
   sortOrder: product.sortOrder,
@@ -99,6 +100,21 @@ adminRouter.post('/bulk-status', async (req, res) => {
     ? await Product.updateMany({ _id: { $in: targetIds } }, { $set: { status } })
     : { matchedCount: 0 };
   return res.json({ updated: result.matchedCount, updatedIds: targetIds.map(String), skipped });
+});
+
+// Aplicar (o quitar, con percent 0) un descuento a varias prendas a la vez
+// Body: { ids: [...], percent: 10, until: 'AAAA-MM-DD' | null }
+adminRouter.post('/bulk-discount', async (req, res) => {
+  const ids = Array.isArray(req.body?.ids)
+    ? [...new Set(req.body.ids.map(String))].filter((id) => /^[a-f0-9]{24}$/i.test(id)).slice(0, 5000)
+    : [];
+  if (ids.length === 0) return res.status(400).json({ message: 'Elegí al menos una prenda' });
+  const discount = cleanDiscount(req.body);
+  if (discount.until && discount.until < new Date()) {
+    return res.status(400).json({ message: 'La fecha de fin ya pasó' });
+  }
+  const result = await Product.updateMany({ _id: { $in: ids } }, { $set: { discount } });
+  return res.json({ updated: result.matchedCount, discount: discount.percent > 0 ? discount : null });
 });
 
 adminRouter.get('/:id', async (req, res) => {
